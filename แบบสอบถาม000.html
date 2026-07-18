@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบสอบถามความพึงพอใจ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF8F1;
+    --card:#FFFFFF;
+    --ink:#2A2620;
+    --ink-soft:#6B6456;
+    --marigold:#E8A33D;
+    --marigold-dark:#C97F1E;
+    --jade:#1F6F5C;
+    --jade-light:#2F8F79;
+    --coral:#D96C55;
+    --line:#E7DEC9;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 10% 0%, rgba(232,163,61,0.10), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(31,111,92,0.08), transparent 45%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Sarabun',sans-serif;
+    min-height:100vh;
+    padding-bottom:80px;
+  }
+  h1,h2,.display{font-family:'Chonburi',cursive; font-weight:400;}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 20px 40px;}
+
+  /* ---------- Header ---------- */
+  .hero{
+    text-align:center;
+    padding:38px 16px 26px;
+    position:relative;
+  }
+  .hero .bloom{
+    width:56px;height:56px;margin:0 auto 14px;
+    animation: sway 4s ease-in-out infinite;
+  }
+  @keyframes sway{
+    0%,100%{transform:rotate(-4deg);}
+    50%{transform:rotate(4deg);}
+  }
+  .hero h1{
+    font-size:clamp(28px,5.5vw,40px);
+    color:var(--jade);
+    margin:0 0 10px;
+    letter-spacing:0.5px;
+  }
+  .hero p{
+    color:var(--ink-soft);
+    font-size:15.5px;
+    max-width:480px;
+    margin:0 auto;
+    line-height:1.7;
+  }
+  .hero .meta{
+    margin-top:14px;
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .pill{
+    background:var(--card);
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    padding:5px 14px;
+    border-radius:100px;
+    font-size:13px;
+  }
+
+  /* ---------- Garland progress ---------- */
+  .garland{
+    position:sticky; top:0; z-index:30;
+    background:linear-gradient(180deg, var(--paper) 70%, transparent);
+    padding:14px 0 10px;
+  }
+  .garland-track{
+    max-width:720px;margin:0 auto;padding:0 20px;
+    display:flex; align-items:center; justify-content:space-between;
+    position:relative;
+  }
+  .garland-track::before{
+    content:"";
+    position:absolute; left:36px; right:36px; top:50%;
+    height:2px; background:var(--line); transform:translateY(-50%);
+    z-index:0;
+  }
+  .garland-fill{
+    position:absolute; left:36px; top:50%; height:2px; background:var(--jade);
+    transform:translateY(-50%); transition:width .4s ease; width:0%; z-index:1;
+    max-width:calc(100% - 72px);
+  }
+  .garland-step{
+    position:relative; z-index:2;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    cursor:pointer; background:transparent; border:none;
+  }
+  .garland-step svg{width:26px;height:26px; transition:transform .3s;}
+  .garland-step span{
+    font-size:11.5px; color:var(--ink-soft); white-space:nowrap;
+  }
+  .garland-step.active svg{transform:scale(1.25);}
+  .garland-step.active span{color:var(--jade); font-weight:600;}
+
+  /* ---------- Sections ---------- */
+  .section{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px 24px 30px;
+    margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(42,38,32,0.03);
+  }
+  .section-head{
+    display:flex; align-items:baseline; gap:10px;
+    margin-bottom:18px;
+    padding-bottom:14px;
+    border-bottom:1px dashed var(--line);
+  }
+  .section-num{
+    font-family:'Chonburi',cursive;
+    color:var(--marigold-dark);
+    font-size:15px;
+  }
+  .section-head h2{
+    font-size:21px; margin:0; color:var(--ink);
+  }
+  .field{margin-bottom:20px;}
+  .field:last-child{margin-bottom:0;}
+  label.q{
+    display:block;
+    font-weight:600;
+    margin-bottom:9px;
+    font-size:15px;
+    color:var(--ink);
+  }
+  .hint{color:var(--ink-soft); font-size:12.5px; margin-top:6px;}
+
+  input[type=text], select, textarea{
+    width:100%;
+    font-family:'Sarabun',sans-serif;
+    font-size:15px;
+    padding:11px 13px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:#FEFDFB;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .2s;
+  }
+  input[type=text]:focus, select:focus, textarea:focus{
+    border-color:var(--jade);
+  }
+  textarea{resize:vertical; min-height:90px;}
+
+  .radio-row{display:flex; flex-wrap:wrap; gap:10px;}
+  .radio-chip{
+    position:relative;
+  }
+  .radio-chip input{
+    position:absolute; opacity:0; inset:0; cursor:pointer; margin:0;
+  }
+  .radio-chip label{
+    display:inline-block;
+    padding:9px 16px;
+    border:1px solid var(--line);
+    border-radius:100px;
+    font-size:14px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:.2s;
+  }
+  .radio-chip input:checked + label{
+    background:var(--jade);
+    border-color:var(--jade);
+    color:#fff;
+  }
+  .radio-chip input:focus-visible + label{
+    outline:2px solid var(--marigold); outline-offset:2px;
+  }
+
+  /* flower rating */
+  .rating-row{
+    display:flex; align-items:center; justify-content:space-between; gap:6px;
+  }
+  .rating-labels{
+    display:flex; justify-content:space-between; font-size:11px; color:var(--ink-soft); margin-top:6px;
+  }
+  .flower-opt{position:relative; flex:1; text-align:center;}
+  .flower-opt input{
+    position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; width:100%; height:100%;
+  }
+  .flower-opt label{
+    display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer;
+  }
+  .flower-opt svg{width:30px;height:30px; transition:transform .2s, filter .2s;}
+  .flower-opt .petal{fill:#E9E2CC; transition:fill .2s;}
+  .flower-opt .center{fill:#D8CFAF; transition:fill .2s;}
+  .flower-opt input:checked ~ label svg{transform:scale(1.18);}
+  .flower-opt input:checked ~ label .petal{fill:var(--marigold);}
+  .flower-opt input:checked ~ label .center{fill:var(--marigold-dark);}
+  .flower-opt label:hover svg{transform:scale(1.1);}
+  .flower-opt input:focus-visible ~ label{outline:2px solid var(--jade); outline-offset:3px; border-radius:8px;}
+
+  /* NPS row */
+  .nps-row{display:flex; gap:6px; flex-wrap:wrap;}
+  .nps-opt{position:relative;}
+  .nps-opt input{position:absolute; opacity:0; inset:0; margin:0; cursor:pointer;}
+  .nps-opt label{
+    display:flex; align-items:center; justify-content:center;
+    width:34px; height:34px;
+    border:1px solid var(--line); border-radius:9px;
+    font-size:13.5px; color:var(--ink-soft); cursor:pointer; transition:.2s;
+  }
+  .nps-opt input:checked + label{background:var(--coral); border-color:var(--coral); color:#fff;}
+  .nps-scale-labels{display:flex; justify-content:space-between; font-size:11.5px; color:var(--ink-soft); margin-top:8px;}
+
+  /* submit */
+  .submit-bar{
+    text-align:center; padding-top:6px;
+  }
+  button.primary{
+    background:var(--jade);
+    color:#fff;
+    border:none;
+    font-family:'Sarabun',sans-serif;
+    font-weight:600;
+    font-size:16px;
+    padding:14px 42px;
+    border-radius:100px;
+    cursor:pointer;
+    transition:background .2s, transform .1s;
+  }
+  button.primary:hover{background:var(--jade-light);}
+  button.primary:active{transform:scale(0.97);}
+  button.primary:disabled{background:#C7C2B4; cursor:not-allowed;}
+  .error-msg{color:var(--coral); font-size:13.5px; margin-top:10px; min-height:18px;}
+
+  .ghost-btn{
+    background:transparent; border:1px solid var(--line); color:var(--ink-soft);
+    font-family:'Sarabun',sans-serif; font-size:13.5px; padding:9px 18px;
+    border-radius:100px; cursor:pointer; margin-top:14px;
+  }
+  .ghost-btn:hover{border-color:var(--jade); color:var(--jade);}
+
+  /* thank you */
+  #thankyou{display:none; text-align:center; padding:50px 20px;}
+  #thankyou .bloom-big{width:78px;height:78px;margin:0 auto 18px; animation: pop .5s ease;}
+  @keyframes pop{0%{transform:scale(0);opacity:0;}70%{transform:scale(1.15);}100%{transform:scale(1);opacity:1;}}
+  #thankyou h2{color:var(--jade); font-size:26px; margin-bottom:10px;}
+  #thankyou p{color:var(--ink-soft); font-size:15px;}
+
+  /* results */
+  #results{display:none;}
+  .stat-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:14px;}
+  .stat-label{font-size:14px; color:var(--ink); width:170px; flex-shrink:0;}
+  .bar-track{flex:1; background:#EFE9D8; border-radius:100px; height:12px; overflow:hidden;}
+  .bar-fill{height:100%; background:linear-gradient(90deg,var(--marigold),var(--jade)); border-radius:100px; transition:width .6s ease;}
+  .stat-value{font-size:13.5px; color:var(--ink-soft); width:44px; text-align:right; flex-shrink:0;}
+  .count-banner{
+    text-align:center; background:#F5EFDE; border-radius:12px; padding:14px; margin-bottom:22px;
+    color:var(--ink-soft); font-size:14px;
+  }
+  .count-banner b{color:var(--jade); font-size:20px; font-family:'Chonburi',cursive;}
+
+  footer{text-align:center; color:var(--ink-soft); font-size:12px; padding:30px 20px 10px;}
+
+  @media (max-width:480px){
+    .garland-step span{display:none;}
+    .section{padding:20px 16px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="garland">
+  <div class="garland-track" id="garlandTrack">
+    <div class="garland-fill" id="garlandFill"></div>
+    <button class="garland-step active" data-target="sec1" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" class="gp" fill="#E8A33D"/></svg>
+      <span>ข้อมูลทั่วไป</span>
+    </button>
+    <button class="garland-step" data-target="sec2" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" class="gp" fill="#E9E2CC"/></svg>
+      <span>ความพึงพอใจ</span>
+    </button>
+    <button class="garland-step" data-target="sec3" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" class="gp" fill="#E9E2CC"/></svg>
+      <span>ความคิดเห็น</span>
+    </button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <svg class="bloom" viewBox="0 0 100 100"><g fill="#E8A33D">
+      <ellipse cx="50" cy="20" rx="13" ry="20"/><ellipse cx="50" cy="80" rx="13" ry="20"/>
+      <ellipse cx="20" cy="50" rx="20" ry="13"/><ellipse cx="80" cy="50" rx="20" ry="13"/>
+      <ellipse cx="27" cy="27" rx="13" ry="18" transform="rotate(45 27 27)"/>
+      <ellipse cx="73" cy="73" rx="13" ry="18" transform="rotate(45 73 73)"/>
+      <ellipse cx="73" cy="27" rx="13" ry="18" transform="rotate(-45 73 27)"/>
+      <ellipse cx="27" cy="73" rx="13" ry="18" transform="rotate(-45 27 73)"/>
+    </g><circle cx="50" cy="50" r="14" fill="#1F6F5C"/></svg>
+    <h1>แบบสอบถามความพึงพอใจ</h1>
+    <p>ความคิดเห็นของท่านมีค่ามากสำหรับเรา ช่วยกรอกแบบสอบถามสั้น ๆ นี้เพื่อนำไปพัฒนาการให้บริการให้ดียิ่งขึ้น</p>
+    <div class="meta">
+      <span class="pill">⏱ ใช้เวลาประมาณ 2 นาที</span>
+      <span class="pill">🌸 3 ส่วน</span>
+      <span class="pill">🔒 ไม่ระบุตัวตนก็ได้</span>
+    </div>
+  </div>
+
+  <form id="surveyForm">
+
+    <div class="section" id="sec1">
+      <div class="section-head">
+        <span class="section-num">ส่วนที่ ๑</span>
+        <h2>ข้อมูลทั่วไป</h2>
+      </div>
+
+      <div class="field">
+        <label class="q" for="name">ชื่อผู้ตอบแบบสอบถาม (ไม่บังคับ)</label>
+        <input type="text" id="name" placeholder="เว้นว่างได้หากไม่สะดวกระบุ">
+      </div>
+
+      <div class="field">
+        <label class="q">เพศ</label>
+        <div class="radio-row" id="genderRow">
+          <div class="radio-chip"><input type="radio" name="gender" id="g1" value="หญิง"><label for="g1">หญิง</label></div>
+          <div class="radio-chip"><input type="radio" name="gender" id="g2" value="ชาย"><label for="g2">ชาย</label></div>
+          <div class="radio-chip"><input type="radio" name="gender" id="g3" value="ไม่ระบุ"><label for="g3">ไม่ระบุ</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="q" for="age">ช่วงอายุ</label>
+        <select id="age">
+          <option value="">-- เลือกช่วงอายุ --</option>
+          <option>ต่ำกว่า 20 ปี</option>
+          <option>20 - 29 ปี</option>
+          <option>30 - 39 ปี</option>
+          <option>40 - 49 ปี</option>
+          <option>50 ปีขึ้นไป</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="q">ความถี่ในการใช้บริการ</label>
+        <div class="radio-row" id="freqRow">
+          <div class="radio-chip"><input type="radio" name="freq" id="f1" value="ครั้งแรก"><label for="f1">ครั้งแรก</label></div>
+          <div class="radio-chip"><input type="radio" name="freq" id="f2" value="นาน ๆ ครั้ง"><label for="f2">นาน ๆ ครั้ง</label></div>
+          <div class="radio-chip"><input type="radio" name="freq" id="f3" value="เป็นประจำ"><label for="f3">เป็นประจำ</label></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="sec2">
+      <div class="section-head">
+        <span class="section-num">ส่วนที่ ๒</span>
+        <h2>ความพึงพอใจในการให้บริการ</h2>
+      </div>
+      <div class="hint" style="margin-bottom:18px;">แตะดอกไม้เพื่อให้คะแนน ตั้งแต่ 1 (ควรปรับปรุง) ถึง 5 (ประทับใจมาก)</div>
+
+      <div id="ratingFields"></div>
+    </div>
+
+    <div class="section" id="sec3">
+      <div class="section-head">
+        <span class="section-num">ส่วนที่ ๓</span>
+        <h2>ความคิดเห็นเพิ่มเติม</h2>
+      </div>
+
+      <div class="field">
+        <label class="q">โอกาสที่ท่านจะแนะนำบริการนี้ให้เพื่อนหรือคนรู้จัก (0-10)</label>
+        <div class="nps-row" id="npsRow"></div>
+        <div class="nps-scale-labels">
+          <span>0 = ไม่แนะนำแน่นอน</span><span>10 = แนะนำแน่นอน</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="q" for="comment">ข้อเสนอแนะหรือความคิดเห็นเพิ่มเติม (ไม่บังคับ)</label>
+        <textarea id="comment" placeholder="เล่าให้เราฟังได้เลย..."></textarea>
+      </div>
+    </div>
+
+    <div class="submit-bar">
+      <button type="submit" class="primary" id="submitBtn">ส่งแบบสอบถาม</button>
+      <div class="error-msg" id="errorMsg"></div>
+      <button type="button" class="ghost-btn" id="viewResultsBtn">ดูผลสรุปทั้งหมด →</button>
+    </div>
+  </form>
+
+  <div id="thankyou">
+    <svg class="bloom-big" viewBox="0 0 100 100"><g fill="#1F6F5C">
+      <ellipse cx="50" cy="20" rx="13" ry="20"/><ellipse cx="50" cy="80" rx="13" ry="20"/>
+      <ellipse cx="20" cy="50" rx="20" ry="13"/><ellipse cx="80" cy="50" rx="20" ry="13"/>
+      <ellipse cx="27" cy="27" rx="13" ry="18" transform="rotate(45 27 27)"/>
+      <ellipse cx="73" cy="73" rx="13" ry="18" transform="rotate(45 73 73)"/>
+      <ellipse cx="73" cy="27" rx="13" ry="18" transform="rotate(-45 73 27)"/>
+      <ellipse cx="27" cy="73" rx="13" ry="18" transform="rotate(-45 27 73)"/>
+    </g><circle cx="50" cy="50" r="14" fill="#E8A33D"/></svg>
+    <h2>ขอบคุณที่ร่วมตอบแบบสอบถาม</h2>
+    <p>ความคิดเห็นของท่านถูกบันทึกเรียบร้อยแล้ว และจะถูกนำไปใช้พัฒนาการให้บริการต่อไป</p>
+    <button class="ghost-btn" id="backBtn" style="margin-top:20px;">← กลับไปหน้าแบบสอบถาม</button>
+  </div>
+
+  <div id="results">
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">สรุปผล</span>
+        <h2>ผลรวมแบบสอบถามทั้งหมด</h2>
+      </div>
+      <div id="resultsBody">กำลังโหลดข้อมูล...</div>
+      <button type="button" class="ghost-btn" id="backFromResultsBtn">← กลับไปหน้าแบบสอบถาม</button>
+    </div>
+  </div>
+
+  <footer>แบบสอบถามนี้จัดทำขึ้นเพื่อรวบรวมความคิดเห็น คำตอบของท่านจะถูกเก็บแบบไม่ระบุตัวตน</footer>
+</div>
+
+<script>
+const RATING_ITEMS = [
+  {key:"quality", label:"คุณภาพของสินค้า/บริการ"},
+  {key:"speed", label:"ความรวดเร็วในการให้บริการ"},
+  {key:"staff", label:"ความสุภาพและความเอาใจใส่ของพนักงาน"},
+  {key:"value", label:"ความคุ้มค่ากับราคา"},
+  {key:"overall", label:"ความประทับใจโดยรวม"}
+];
+
+const flowerSVG = `<svg viewBox="0 0 40 40"><g class="petal">
+  <ellipse cx="20" cy="9" rx="6" ry="9"/><ellipse cx="20" cy="31" rx="6" ry="9"/>
+  <ellipse cx="9" cy="20" rx="9" ry="6"/><ellipse cx="31" cy="20" rx="9" ry="6"/>
+</g><circle class="center" cx="20" cy="20" r="6"/></svg>`;
+
+// build rating fields
+const ratingContainer = document.getElementById('ratingFields');
+RATING_ITEMS.forEach((item, idx)=>{
+  const div = document.createElement('div');
+  div.className = 'field';
+  div.innerHTML = `
+    <label class="q">${item.label}</label>
+    <div class="rating-row">
+      ${[1,2,3,4,5].map(v=>`
+        <div class="flower-opt">
+          <input type="radio" name="rate_${item.key}" id="r_${item.key}_${v}" value="${v}">
+          <label for="r_${item.key}_${v}">${flowerSVG}</label>
+        </div>
+      `).join('')}
+    </div>
+    <div class="rating-labels"><span>ควรปรับปรุง</span><span>ประทับใจมาก</span></div>
+  `;
+  ratingContainer.appendChild(div);
+});
+
+// build NPS row
+const npsRow = document.getElementById('npsRow');
+for(let i=0;i<=10;i++){
+  const d = document.createElement('div');
+  d.className='nps-opt';
+  d.innerHTML = `<input type="radio" name="nps" id="nps_${i}" value="${i}"><label for="nps_${i}">${i}</label>`;
+  npsRow.appendChild(d);
+}
+
+// scroll spy for garland
+const sections = ['sec1','sec2','sec3'];
+const steps = document.querySelectorAll('.garland-step');
+const fill = document.getElementById('garlandFill');
+
+function setActive(idx){
+  steps.forEach((s,i)=>{
+    s.classList.toggle('active', i===idx);
+    s.querySelector('.gp').setAttribute('fill', i<=idx ? '#E8A33D' : '#E9E2CC');
+  });
+  fill.style.width = (idx/(sections.length-1))*100 + '%';
+}
+steps.forEach((btn,i)=>{
+  btn.addEventListener('click', ()=>{
+    document.getElementById(sections[i]).scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const idx = sections.indexOf(e.target.id);
+      if(idx>-1) setActive(idx);
+    }
+  });
+},{threshold:0.4, rootMargin:'-80px 0px -40% 0px'});
+sections.forEach(id=>observer.observe(document.getElementById(id)));
+
+// submit
+const form = document.getElementById('surveyForm');
+const errorMsg = document.getElementById('errorMsg');
+
+form.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  errorMsg.textContent = '';
+
+  // validate ratings + NPS required
+  const missing = [];
+  RATING_ITEMS.forEach(item=>{
+    if(!form.querySelector(`input[name="rate_${item.key}"]:checked`)) missing.push(item.label);
+  });
+  const npsChecked = form.querySelector('input[name="nps"]:checked');
+
+  if(missing.length>0){
+    errorMsg.textContent = 'กรุณาให้คะแนนหัวข้อ: ' + missing[0] + (missing.length>1 ? ` และอีก ${missing.length-1} หัวข้อ` : '');
+    document.getElementById('sec2').scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+  if(!npsChecked){
+    errorMsg.textContent = 'กรุณาเลือกคะแนนโอกาสในการแนะนำ (0-10)';
+    document.getElementById('sec3').scrollIntoView({behavior:'smooth', block:'start'});
+    return;
+  }
+
+  const submitBtn = document.getElementById('submitBtn');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'กำลังส่ง...';
+
+  const data = {
+    name: document.getElementById('name').value.trim(),
+    gender: form.querySelector('input[name="gender"]:checked')?.value || '',
+    age: document.getElementById('age').value,
+    freq: form.querySelector('input[name="freq"]:checked')?.value || '',
+    ratings: {},
+    nps: parseInt(npsChecked.value,10),
+    comment: document.getElementById('comment').value.trim(),
+    submittedAt: new Date().toISOString()
+  };
+  RATING_ITEMS.forEach(item=>{
+    data.ratings[item.key] = parseInt(form.querySelector(`input[name="rate_${item.key}"]:checked`).value,10);
+  });
+
+  try{
+    const id = 'response:' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+    const result = await window.storage.set(id, JSON.stringify(data), true);
+    if(!result){
+      throw new Error('save failed');
+    }
+    form.style.display='none';
+    document.querySelector('.garland').style.display='none';
+    document.getElementById('thankyou').style.display='block';
+  }catch(err){
+    errorMsg.textContent = 'เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่อีกครั้ง';
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'ส่งแบบสอบถาม';
+  }
+});
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  document.getElementById('thankyou').style.display='none';
+  document.querySelector('.garland').style.display='block';
+  form.style.display='block';
+  form.reset();
+  document.querySelectorAll('.flower-opt input, .nps-opt input, .radio-chip input').forEach(i=>i.checked=false);
+  const submitBtn = document.getElementById('submitBtn');
+  submitBtn.disabled = false;
+  submitBtn.textContent = 'ส่งแบบสอบถาม';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+// results view
+const resultsBody = document.getElementById('resultsBody');
+document.getElementById('viewResultsBtn').addEventListener('click', async ()=>{
+  form.style.display='none';
+  document.querySelector('.garland').style.display='none';
+  document.getElementById('results').style.display='block';
+  resultsBody.innerHTML = 'กำลังโหลดข้อมูล...';
+  await loadResults();
+});
+document.getElementById('backFromResultsBtn').addEventListener('click', ()=>{
+  document.getElementById('results').style.display='none';
+  document.querySelector('.garland').style.display='block';
+  form.style.display='block';
+});
+
+async function loadResults(){
+  try{
+    const listRes = await window.storage.list('response:', true);
+    const keys = listRes?.keys || [];
+    if(keys.length===0){
+      resultsBody.innerHTML = '<div class="count-banner">ยังไม่มีผู้ตอบแบบสอบถาม</div>';
+      return;
+    }
+    const entries = await Promise.all(keys.map(async k=>{
+      try{
+        const r = await window.storage.get(k, true);
+        return r ? JSON.parse(r.value) : null;
+      }catch(_){ return null; }
+    }));
+    const valid = entries.filter(Boolean);
+
+    const sums = {}; RATING_ITEMS.forEach(i=>sums[i.key]=0);
+    let npsSum = 0;
+    valid.forEach(d=>{
+      RATING_ITEMS.forEach(item=>{ sums[item.key] += (d.ratings?.[item.key]||0); });
+      npsSum += (d.nps||0);
+    });
+
+    let html = `<div class="count-banner">มีผู้ตอบแบบสอบถามทั้งหมด <b>${valid.length}</b> คน</div>`;
+    RATING_ITEMS.forEach(item=>{
+      const avg = valid.length ? (sums[item.key]/valid.length) : 0;
+      html += `
+        <div class="stat-row">
+          <div class="stat-label">${item.label}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(avg/5*100).toFixed(0)}%"></div></div>
+          <div class="stat-value">${avg.toFixed(1)} / 5</div>
+        </div>`;
+    });
+    const npsAvg = valid.length ? (npsSum/valid.length) : 0;
+    html += `
+        <div class="stat-row">
+          <div class="stat-label">คะแนนแนะนำเฉลี่ย (NPS)</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(npsAvg/10*100).toFixed(0)}%"></div></div>
+          <div class="stat-value">${npsAvg.toFixed(1)} / 10</div>
+        </div>`;
+
+    resultsBody.innerHTML = html;
+  }catch(err){
+    resultsBody.innerHTML = '<div class="count-banner">ไม่สามารถโหลดผลสรุปได้ในขณะนี้</div>';
+  }
+}
+</script>
+</body>
+</html>
